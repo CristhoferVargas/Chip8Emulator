@@ -1,0 +1,11 @@
+{
+    "cmake.configureOnOpen": true,
+    "cmake.generator": "Visual Studio 18 2026",
+    "cmake.toolchainFile": "${workspaceFolder}/vcpkg/scripts/buildsystems/vcpkg.cmake",
+    "cmake.cacheVariables": {
+        "VCPKG_TARGET_TRIPLET": "x64-windows",
+        "VCPKG_INSTALLED_DIR": "${workspaceFolder}/vcpkg_installed",
+        "glfw3_DIR": "${workspaceFolder}/vcpkg_installed/x64-windows/share/glfw3",
+        "glad_DIR": "${workspaceFolder}/vcpkg_installed/x64-windows/share/glad"
+    }
+}

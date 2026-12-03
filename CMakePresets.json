@@ -1,0 +1,31 @@
+
+{
+    "version": 3,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 21,
+        "patch": 0
+    },
+    "configurePresets": [
+        {
+            "name": "vcpkg-debug",
+            "displayName": "CHIP-8 Debug (vcpkg)",
+            "generator": "Visual Studio 18 2026",
+            "binaryDir": "${sourceDir}/build",
+            "cacheVariables": {
+                "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/vcpkg/scripts/buildsystems/vcpkg.cmake",
+                "VCPKG_TARGET_TRIPLET": "x64-windows",
+                "VCPKG_INSTALLED_DIR": "${sourceDir}/vcpkg_installed",
+                "glfw3_DIR": "${sourceDir}/vcpkg_installed/x64-windows/share/glfw3",
+                "glad_DIR": "${sourceDir}/vcpkg_installed/x64-windows/share/glad"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "vcpkg-debug-build",
+            "configurePreset": "vcpkg-debug",
+            "configuration": "Debug"
+        }
+    ]
+}

@@ -1,0 +1,20 @@
+================================================================================
+Linker Errors
+Generated: 2026-12-03T01:01:10.782Z
+Total Errors: 5
+================================================================================
+
+[LNK2019] (MSVC)
+símbolo externo "public: __cdecl Chip8::Chip8(void)" (??0Chip8@@QEAA@XZ) sin resolver al que se hace referencia en la función "void __cdecl `dynamic initializer for 'chip8''(void)" (??__Echip8@@YAXXZ) [C:\Users\rapto\Desktop\scripts\C++\Chip8Emulator\build\Chip8Emulator.vcxproj]
+
+[LNK2019] (MSVC)
+símbolo externo "public: void __cdecl Chip8::initialize(void)" (?initialize@Chip8@@QEAAXXZ) sin resolver al que se hace referencia en la función main [C:\Users\rapto\Desktop\scripts\C++\Chip8Emulator\build\Chip8Emulator.vcxproj]
+
+[LNK2019] (MSVC)
+símbolo externo "public: void __cdecl Chip8::loadROM(char const *)" (?loadROM@Chip8@@QEAAXPEBD@Z) sin resolver al que se hace referencia en la función main [C:\Users\rapto\Desktop\scripts\C++\Chip8Emulator\build\Chip8Emulator.vcxproj]
+
+[LNK2019] (MSVC)
+símbolo externo "public: void __cdecl Chip8::emulateCycle(void)" (?emulateCycle@Chip8@@QEAAXXZ) sin resolver al que se hace referencia en la función main [C:\Users\rapto\Desktop\scripts\C++\Chip8Emulator\build\Chip8Emulator.vcxproj]
+
+[LNK1120] (MSVC)
+4 externos sin resolver [C:\Users\rapto\Desktop\scripts\C++\Chip8Emulator\build\Chip8Emulator.vcxproj]

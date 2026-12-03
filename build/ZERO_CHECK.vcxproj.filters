@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="18.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\rapto\Desktop\scripts\C++\Chip8Emulator\build\CMakeFiles\9ca3faec327b76e3f6e438910573da0a\generate.stamp.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{6B17B87A-BE8B-31CD-81C0-F6D079FBF82E}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>
