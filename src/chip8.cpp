@@ -8,6 +8,8 @@
 #include <iterator>
 #include <vector>
 
+using namespace std;
+
 namespace {
 constexpr unsigned short kProgramStart = 0x200;
 constexpr std::array<unsigned char, 80> kFont = {
@@ -25,21 +27,143 @@ constexpr std::array<unsigned char, 80> kFont = {
 Chip8::Chip8() { initialize(); }
 
 void Chip8::initialize() {
-    return;
+    std::fill(std::begin(V), std::end(V), 0);
+    std::fill(std::begin(memory), std::end(memory), 0);
+    std::fill(std::begin(gfx), std::end(gfx), 0);
+    std::fill(std::begin(stack), std::end(stack), 0);
+    std::fill(std::begin(key), std::end(key), 0);
+    opcode = 0;
+    I = 0;
+    sp = 0; 
+    pc = 0x200;
+    delay_timer = 0;
+    sound_timer = 0;
+    drawFlag = false;
+    last_delay = std::chrono::steady_clock::now();
 }
 
 void Chip8::loadROM(const char* filename) {
-    return;
+    std::ifstream rom(filename, std::ios::binary);
+    if (!rom){
+        std::cerr << "No se pudo abrir la rom: "<< filename << std::endl;
+        return;
+    }
+
+    rom.seekg(0, std::ios::end);
+    std::streamsize size = rom.tellg();
+
+    if( size < 0 || size > sizeof(memory) - 0x200){
+        std::cerr << "El tamaño de la rom supera la memoria" << "\n";
+        return;
+    }
+
+    rom.seekg(0, std::ios::beg);
+    rom.read(reinterpret_cast<char*>(&memory[0x200]), size);
+
+    if (!rom) {
+        std::cerr << "Error al leer la ROM\n";
+        return;
+    }
 }
 
 void Chip8::emulateCycle() {
-    return;
+
+    //Determinar instrucción
+    fetchOpcode();
+
+    //Ejecutar instrucción
+    decodeAndExecuteOpcode();
+
+    //Reloj
+    auto now = std::chrono::steady_clock::now();
+    if (now - last_delay >= std::chrono::duration<double>(1.0 / 60.0)) {
+        if (delay_timer > 0) {
+            --delay_timer;
+        }
+        last_delay = now;
+    }
+
+    // Truncate once at startup, then record every executed cycle.
+    static std::ofstream results("resultados.txt", std::ios::out | std::ios::trunc);
+    if (results) {
+        results << "Opcode: " << std::hex << opcode << '\n'
+                << "pc: " << std::hex << pc << '\n'
+                << "Delay timer: " << static_cast<int>(delay_timer) << "\n"
+                << "V: ";
+        for (unsigned short i = 0; i < 16; ++i) {
+            if (i > 0) results << ", ";
+            results << static_cast<int>(V[i]);
+        }
+        results << '\n';
+    }
 }
 
 void Chip8::fetchOpcode() {
-    return;
+    opcode = (memory[pc] << 8 | memory[pc + 1]);
+    pc += 2;
 }
 
 void Chip8::decodeAndExecuteOpcode() {
-    return;
+    unsigned short n = opcode;
+    unsigned short digit = (n & 0xF000) >> 12;
+
+    switch (digit){
+
+        case 1:{
+            pc = opcode & 0x0FFF;
+            break;
+        }
+
+        case 3:{
+            // Defining expected and pos
+            unsigned short pos = (opcode & 0x0F00) >> 8;
+            unsigned short exp = opcode & 0x00FF;
+            if( V[pos] == exp){
+                pc += 2;
+            }
+            break;
+        }
+
+        // Guardar valor
+        case 6:{
+            //Definir digito y posición a guardar
+            unsigned short pos = (n & 0x0F00) >> 8;
+            unsigned short value = n & 0x00FF;
+
+            //Guardar digito
+            V[pos] = value;
+            break;
+        }
+
+        case 7:{
+            //Definir digito y posición a guardar
+            unsigned short pos = (n & 0x0F00) >> 8;
+            unsigned short value = n & 0x00FF;
+
+            //Sumar digito
+            V[pos] += value;
+            break;
+        }
+
+        case 15:{
+            // Determinar instrucción y posición
+            unsigned short ins = n & 0x00FF;
+            unsigned short pos = (n & 0x0F00) >> 8;
+
+            switch (ins){
+                case 0x07:{
+                    V[pos] = delay_timer;
+                    break;
+                }
+                case 0x15:{
+                    delay_timer = V[pos];
+                    break;
+                }
+            }
+            break;
+        }
+
+        default: 
+        break;
+        }
 }

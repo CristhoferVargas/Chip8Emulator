@@ -1,4 +1,5 @@
 #pragma once
+#include <chrono>
 
 class Chip8 {
 public:
@@ -19,7 +20,10 @@ public:
     void loadROM(const char* filename);
     void emulateCycle();
     bool drawFlag; // Indicates if the screen needs to be redrawn
+    bool once = false;
+
 private:
     void fetchOpcode();
     void decodeAndExecuteOpcode();
+    std::chrono::steady_clock::time_point last_delay;
 };
