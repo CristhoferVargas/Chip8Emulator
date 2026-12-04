@@ -11,7 +11,8 @@ class DrawSystem{
         int heigth; //Alto de la pantalla
     public:
         DrawSystem(int w, int h);
-        void drawPixel(int x, int y);
+        bool drawPixel(int x, int y);
         void draw();
+        void clear();
         void initialize();
 };

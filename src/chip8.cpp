@@ -111,8 +111,44 @@ void Chip8::decodeAndExecuteOpcode() {
 
     switch (digit){
 
+        case 0:{
+            switch (opcode){
+                case 0x00E0:{
+                    drawSystem.clear();
+                    drawFlag = true;
+                    break;
+                }
+                case 0x00EE:{
+                    if(sp > 0){
+                        sp--;
+                        pc = stack[sp];
+                    }
+                    else{
+                        cout << "Stack underflow" << endl;
+                    }
+                    break;
+                }
+                default:
+                    break;
+                }
+            break;
+        }
+
         case 1:{
             pc = opcode & 0x0FFF;
+            break;
+        }
+
+        case 2:{
+            unsigned short dir = opcode & 0x0FFF;
+            if(sp < 16){
+                    stack[sp] = pc;
+                    sp++;
+                    pc = dir;
+            }
+            else{
+                cout << "Stack overflow" << endl;
+            }
             break;
         }
 
@@ -161,14 +197,18 @@ void Chip8::decodeAndExecuteOpcode() {
             unsigned char x = (opcode & 0x0F00) >> 8;
             unsigned char y = (opcode & 0x00F0) >> 4;
             unsigned char longitud = opcode & 0x000F;
+            V[15] = 0;
+            drawFlag = true;
             for (int i = 0; i < longitud; i++){
                 unsigned short byte = memory[I + i];
                 for (int col = 0; col < 8; col++)
                 {
                     unsigned short mask = 0x80 >> col;
                     if((byte & mask) != 0){
-                        drawFlag = true;
-                        drawSystem.drawPixel((V[x] + col) % 64, (V[y] + i) % 32);
+                        if (drawSystem.drawPixel((V[x] + col) % 64, (V[y] + i) % 32))
+                        {
+                            V[15] = 1;
+                        }
                     }
                 }
             }

@@ -19,12 +19,19 @@ void DrawSystem::initialize(){
     }
 }
 
-void DrawSystem::drawPixel(int x, int y){
+bool DrawSystem::drawPixel(int x, int y){
     if ((x < 0 || x > 63) || (y < 0 || y > 31)){
         cout << "Pixel fuera de los limites" << endl;
-        return;
+        return false;
     }
-    gfx[y][x] = true;
+    if (gfx[y][x] == false){
+        gfx[y][x] = true;
+        return false;
+    }
+    else{
+        gfx[y][x] = false;
+        return true;
+    }
 }
 
 void DrawSystem::draw() {
@@ -52,4 +59,12 @@ void DrawSystem::draw() {
     }
 
     glDisable(GL_SCISSOR_TEST);
+}
+
+void DrawSystem::clear(){
+    for (int i = 0; i < 32; i++){
+        for (int j = 0; j < 64; j++){
+            gfx[i][j] = false;
+        }
+    }
 }
