@@ -419,6 +419,7 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
   <ItemGroup>
     <ClCompile Include="C:\Users\rapto\Desktop\scripts\C++\Chip8Emulator\src\main.cpp" />
     <ClCompile Include="C:\Users\rapto\Desktop\scripts\C++\Chip8Emulator\src\chip8.cpp" />
+    <ClCompile Include="C:\Users\rapto\Desktop\scripts\C++\Chip8Emulator\src\draw.cpp" />
   </ItemGroup>
   <ItemGroup />
   <ItemGroup>

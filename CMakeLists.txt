@@ -13,6 +13,7 @@ find_package(glad CONFIG REQUIRED)
 add_executable(Chip8Emulator
     src/main.cpp
     src/chip8.cpp
+    src/draw.cpp
 )
 
 target_link_libraries(Chip8Emulator PRIVATE

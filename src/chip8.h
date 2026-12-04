@@ -9,7 +9,6 @@ public:
     unsigned char V[16]; // CPU registers: V0 to VF
     unsigned short I; // Index register
     unsigned short pc; // Program counter
-    unsigned char gfx[64 * 32]; // Total amount of pixels: 2048
     unsigned char delay_timer; // Delay timer
     unsigned char sound_timer; // Sound timer
     unsigned short stack[16]; // Stack (16 levels)

@@ -88,7 +88,8 @@ void Chip8::emulateCycle() {
     if (results) {
         results << "Opcode: " << std::hex << opcode << '\n'
                 << "pc: " << std::hex << pc << '\n'
-                << "Delay timer: " << static_cast<int>(delay_timer) << "\n"
+                << "I: " << static_cast<int>(I) << '\n'
+                << "Delay timer: " << static_cast<int>(delay_timer) << '\n'
                 << "V: ";
         for (unsigned short i = 0; i < 16; ++i) {
             if (i > 0) results << ", ";
@@ -143,6 +144,22 @@ void Chip8::decodeAndExecuteOpcode() {
             //Sumar digito
             V[pos] += value;
             break;
+        }
+
+        case 10:{
+            //Definir valor
+            unsigned short val = opcode & 0x0FFF;
+
+            //Guardar en I
+            I = val;
+            break;
+        }
+
+        case 13:{
+            //Def parameters
+            unsigned char x = (opcode & 0x0F00) >> 8;
+            unsigned char y = (opcode & 0x00F0) >> 4;
+            unsigned char longitud = opcode & 0x000F;
         }
 
         case 15:{

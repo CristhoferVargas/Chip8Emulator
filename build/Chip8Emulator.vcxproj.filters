@@ -7,6 +7,9 @@
     <ClCompile Include="C:\Users\rapto\Desktop\scripts\C++\Chip8Emulator\src\chip8.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="C:\Users\rapto\Desktop\scripts\C++\Chip8Emulator\src\draw.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <CustomBuild Include="C:\Users\rapto\Desktop\scripts\C++\Chip8Emulator\CMakeLists.txt" />
