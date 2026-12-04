@@ -69,26 +69,9 @@ int main()
         // Ejecutar instrucciones del CHIP-8
         chip8.emulateCycle();
 
-    if (chip8.drawFlag)
-            {
-                // Renderizar pantalla
-                glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
-                glClear(GL_COLOR_BUFFER_BIT);
-
-                // Aquí dibujarías los píxeles del CHIP-8
-                // chip8.draw();
-
-                glfwSwapBuffers(window);
-                chip8.drawFlag = false;
-            }   
-
-        // Renderizar pantalla
-        glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT);
-
-        // Aquí dibujarías los píxeles del CHIP-8
-        // chip8.draw();
-
+        // Dibujar la pantalla una vez por cuadro
+        chip8.drawScreen();
+        chip8.drawFlag = false;
         glfwSwapBuffers(window);
     }
 

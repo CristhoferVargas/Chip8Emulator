@@ -24,12 +24,13 @@ constexpr std::array<unsigned char, 80> kFont = {
 };
 }
 
-Chip8::Chip8() { initialize(); }
+Chip8::Chip8() : drawSystem(1366, 768) {
+    initialize();
+}
 
 void Chip8::initialize() {
     std::fill(std::begin(V), std::end(V), 0);
     std::fill(std::begin(memory), std::end(memory), 0);
-    std::fill(std::begin(gfx), std::end(gfx), 0);
     std::fill(std::begin(stack), std::end(stack), 0);
     std::fill(std::begin(key), std::end(key), 0);
     opcode = 0;
@@ -84,19 +85,19 @@ void Chip8::emulateCycle() {
     }
 
     // Truncate once at startup, then record every executed cycle.
-    static std::ofstream results("resultados.txt", std::ios::out | std::ios::trunc);
-    if (results) {
-        results << "Opcode: " << std::hex << opcode << '\n'
-                << "pc: " << std::hex << pc << '\n'
-                << "I: " << static_cast<int>(I) << '\n'
-                << "Delay timer: " << static_cast<int>(delay_timer) << '\n'
-                << "V: ";
-        for (unsigned short i = 0; i < 16; ++i) {
-            if (i > 0) results << ", ";
-            results << static_cast<int>(V[i]);
-        }
-        results << '\n';
-    }
+    // static std::ofstream results("resultados.txt", std::ios::out | std::ios::trunc);
+    // if (results) {
+    //     results << "Opcode: " << std::hex << opcode << '\n'
+    //             << "pc: " << std::hex << pc << '\n'
+    //             << "I: " << static_cast<int>(I) << '\n'
+    //             << "Delay timer: " << static_cast<int>(delay_timer) << '\n'
+    //             << "V: ";
+    //     for (unsigned short i = 0; i < 16; ++i) {
+    //         if (i > 0) results << ", ";
+    //         results << static_cast<int>(V[i]);
+    //     }
+    //     results << '\n';
+    // }
 }
 
 void Chip8::fetchOpcode() {
@@ -160,6 +161,18 @@ void Chip8::decodeAndExecuteOpcode() {
             unsigned char x = (opcode & 0x0F00) >> 8;
             unsigned char y = (opcode & 0x00F0) >> 4;
             unsigned char longitud = opcode & 0x000F;
+            for (int i = 0; i < longitud; i++){
+                unsigned short byte = memory[I + i];
+                for (int col = 0; col < 8; col++)
+                {
+                    unsigned short mask = 0x80 >> col;
+                    if((byte & mask) != 0){
+                        drawFlag = true;
+                        drawSystem.drawPixel((V[x] + col) % 64, (V[y] + i) % 32);
+                    }
+                }
+            }
+            break;
         }
 
         case 15:{
@@ -183,4 +196,8 @@ void Chip8::decodeAndExecuteOpcode() {
         default: 
         break;
         }
+}
+
+void Chip8::drawScreen(){
+    drawSystem.draw();
 }

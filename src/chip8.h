@@ -1,9 +1,18 @@
 #pragma once
+#include "draw.h"
 #include <chrono>
 
 class Chip8 {
 public:
+    Chip8();
+    void initialize();
+    void loadROM(const char* filename);
+    void emulateCycle();
+    bool drawFlag; // Indicates if the screen needs to be redrawn
+    bool once = false;
+    void drawScreen();
 
+private:
     unsigned short opcode; // Current opcode
     unsigned char memory[4096]; // 4K memory
     unsigned char V[16]; // CPU registers: V0 to VF
@@ -14,14 +23,7 @@ public:
     unsigned short stack[16]; // Stack (16 levels)
     unsigned short sp; // Stack pointer
     unsigned char key[16]; // Keypad state (16 keys)
-    Chip8();
-    void initialize();
-    void loadROM(const char* filename);
-    void emulateCycle();
-    bool drawFlag; // Indicates if the screen needs to be redrawn
-    bool once = false;
-
-private:
+    DrawSystem drawSystem;
     void fetchOpcode();
     void decodeAndExecuteOpcode();
     std::chrono::steady_clock::time_point last_delay;
