@@ -84,7 +84,7 @@ void Chip8::emulateCycle() {
         last_delay = now;
     }
 
-    // Truncate once at startup, then record every executed cycle.
+    //Truncate once at startup, then record every executed cycle.
     // static std::ofstream results("resultados.txt", std::ios::out | std::ios::trunc);
     // if (results) {
     //     results << "Opcode: " << std::hex << opcode << '\n'
@@ -152,11 +152,21 @@ void Chip8::decodeAndExecuteOpcode() {
             break;
         }
 
+
         case 3:{
             // Defining expected and pos
             unsigned short pos = (opcode & 0x0F00) >> 8;
             unsigned short exp = opcode & 0x00FF;
             if( V[pos] == exp){
+                pc += 2;
+            }
+            break;
+        }
+
+        case 4:{
+            unsigned short pos = (opcode & 0x0F00) >> 8;
+            unsigned short exp = opcode & 0x00FF;
+            if( V[pos] != exp){
                 pc += 2;
             }
             break;
@@ -223,6 +233,23 @@ void Chip8::decodeAndExecuteOpcode() {
             switch (ins){
                 case 0x07:{
                     V[pos] = delay_timer;
+                    break;
+                }
+                case 0x33:{
+                    unsigned int val = V[pos];
+                    if((I + 2) < 4096){
+                        memory[I] = val / 100;
+                        memory[I + 1] = (val / 10) % 10;
+                        memory[I + 2] = val % 10;
+                    }
+                    break;
+                }
+                case 0x65:{
+                    if ((I + pos) < 4096){
+                        for (int i = 0; i < pos + 1; i++){
+                            V[i] = memory[I + i];
+                        }
+                    }
                     break;
                 }
                 case 0x15:{
