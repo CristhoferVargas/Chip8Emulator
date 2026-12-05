@@ -11,6 +11,7 @@ public:
     bool drawFlag; // Indicates if the screen needs to be redrawn
     bool once = false;
     void drawScreen();
+    void setKeyState(int n, bool pressed);
 
 private:
     unsigned short opcode; // Current opcode

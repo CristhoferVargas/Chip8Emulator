@@ -31,6 +31,7 @@ Chip8::Chip8() : drawSystem(1366, 768) {
 void Chip8::initialize() {
     std::fill(std::begin(V), std::end(V), 0);
     std::fill(std::begin(memory), std::end(memory), 0);
+    std::copy(kFont.begin(), kFont.end(), memory + 0x50);
     std::fill(std::begin(stack), std::end(stack), 0);
     std::fill(std::begin(key), std::end(key), 0);
     opcode = 0;
@@ -193,12 +194,37 @@ void Chip8::decodeAndExecuteOpcode() {
             break;
         }
 
+        case 8:{
+            unsigned short ins = opcode & 0x000F;
+
+            switch (ins){
+                case 2:{
+                    unsigned short x = (opcode & 0x0F00) >> 8;
+                    unsigned short y = (opcode & 0x00F0) >> 4;
+
+                    V[x] = V[x] & V[y];
+                    break;
+                }
+            }
+
+            break;
+        }
+
         case 10:{
             //Definir valor
             unsigned short val = opcode & 0x0FFF;
 
             //Guardar en I
             I = val;
+            break;
+        }
+
+        case 12:{
+            unsigned char kk = opcode & 0x00FF;
+            unsigned char x = (opcode & 0x0F00) >> 8;
+
+            unsigned short val = (rand() % 256) & kk;
+            V[x] = val;
             break;
         }
 
@@ -220,6 +246,31 @@ void Chip8::decodeAndExecuteOpcode() {
                             V[15] = 1;
                         }
                     }
+                }
+            }
+            break;
+        }
+
+        case 14:{
+            unsigned short x = (opcode & 0x0F00) >> 8;
+            unsigned short ins = opcode & 0X00FF;
+
+            if(!(V[x] < 16)){
+                cerr << "Key error" << endl;
+                break;
+            }
+            switch (ins){
+                case 0x9E:{
+                    if(key[V[x]]){
+                        pc += 2;
+                    }
+                    break;
+                }
+                case 0xA1:{
+                    if(!key[V[x]]){
+                        pc += 2;
+                    }
+                    break;
                 }
             }
             break;
@@ -256,6 +307,10 @@ void Chip8::decodeAndExecuteOpcode() {
                     delay_timer = V[pos];
                     break;
                 }
+                case 0x29:{
+                    I = 0x50 + (V[pos] & 0x000F) * 5;
+                    break;
+                }
             }
             break;
         }
@@ -267,4 +322,10 @@ void Chip8::decodeAndExecuteOpcode() {
 
 void Chip8::drawScreen(){
     drawSystem.draw();
+}
+
+void Chip8::setKeyState(int n, bool pressed){
+    if(pressed){
+        key[n] = pressed;
+    }
 }
