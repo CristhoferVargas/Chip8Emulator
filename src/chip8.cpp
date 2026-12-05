@@ -196,13 +196,38 @@ void Chip8::decodeAndExecuteOpcode() {
 
         case 8:{
             unsigned short ins = opcode & 0x000F;
+            
+            unsigned short x = (opcode & 0x0F00) >> 8;
+            unsigned short y = (opcode & 0x00F0) >> 4;
 
             switch (ins){
+                case 0:{
+                    V[x] = V[y];
+                    break;
+                }
                 case 2:{
-                    unsigned short x = (opcode & 0x0F00) >> 8;
-                    unsigned short y = (opcode & 0x00F0) >> 4;
-
                     V[x] = V[x] & V[y];
+                    break;
+                }
+                case 4:{
+                    unsigned short val = V[x] + V[y];
+                    if (val > 255){
+                        V[15] = 1;
+                    }
+                    else{
+                        V[15] = 0;
+                    }
+                    V[x] = val & 0x00FF;
+                    break;
+                }
+                case 5:{
+                    if(V[x] >= V[y]){
+                        V[15] = 1;
+                    }
+                    else{
+                        V[15] = 0;
+                    }
+                    V[x] = V[x] - V[y];
                     break;
                 }
             }
