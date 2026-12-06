@@ -218,8 +218,16 @@ void Chip8::decodeAndExecuteOpcode() {
                     V[x] = V[y];
                     break;
                 }
+                case 1:{
+                    V[x] = V[x] | V[y];
+                    break;
+                }
                 case 2:{
                     V[x] = V[x] & V[y];
+                    break;
+                }
+                case 3:{
+                    V[x] = V[x] ^ V[y];
                     break;
                 }
                 case 4:{
