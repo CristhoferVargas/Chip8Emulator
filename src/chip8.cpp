@@ -82,6 +82,9 @@ void Chip8::emulateCycle() {
         if (delay_timer > 0) {
             --delay_timer;
         }
+        if (sound_timer > 0) {
+            --sound_timer;
+        }
         last_delay = now;
     }
 
@@ -168,6 +171,16 @@ void Chip8::decodeAndExecuteOpcode() {
             unsigned short pos = (opcode & 0x0F00) >> 8;
             unsigned short exp = opcode & 0x00FF;
             if( V[pos] != exp){
+                pc += 2;
+            }
+            break;
+        }
+
+        case 5:{
+            unsigned short x = (opcode & 0x0F00) >> 8;
+            unsigned short y = (opcode & 0x00F0) >> 4;
+
+            if(V[x] == V[y]){
                 pc += 2;
             }
             break;
@@ -311,12 +324,41 @@ void Chip8::decodeAndExecuteOpcode() {
                     V[pos] = delay_timer;
                     break;
                 }
+                case 0x0A:{
+                    bool pressed = false;
+                    int keyIndex;
+                    for (int i = 0; i < 16; i++)
+                    {
+                        if (key[i]){
+                            pressed = true;
+                            keyIndex = i;
+                            break;
+                        }
+                    }
+                    if (pressed){
+                        V[pos] = keyIndex;
+                    }
+                    else{
+                        pc -= 2;
+                    }
+                    break;
+                }
                 case 0x33:{
                     unsigned int val = V[pos];
                     if((I + 2) < 4096){
                         memory[I] = val / 100;
                         memory[I + 1] = (val / 10) % 10;
                         memory[I + 2] = val % 10;
+                    }
+                    break;
+                }
+                case 0x55:{
+                    if(I + pos >= 4096){
+                        cerr << "Memory overflow" << endl;
+                        break;
+                    }
+                    for (int i = 0; i <= pos; i++){
+                        memory[I + i] = V[i];
                     }
                     break;
                 }
@@ -332,8 +374,16 @@ void Chip8::decodeAndExecuteOpcode() {
                     delay_timer = V[pos];
                     break;
                 }
+                case 0x18:{
+                    sound_timer = V[pos];
+                    break;
+                }
                 case 0x29:{
                     I = 0x50 + (V[pos] & 0x000F) * 5;
+                    break;
+                }
+                case 0x1E:{
+                    I += V[pos];
                     break;
                 }
             }
@@ -350,7 +400,5 @@ void Chip8::drawScreen(){
 }
 
 void Chip8::setKeyState(int n, bool pressed){
-    if(pressed){
-        key[n] = pressed;
-    }
+    key[n] = pressed;
 }

@@ -59,7 +59,7 @@ int main()
     // Aquí cargarías tu ROM
     // chip8.loadROM("roms/PONG.ch8");
 
-    chip8.loadROM("roms/PONG.ch8");
+    chip8.loadROM("roms/6-keypad.ch8");
 
     // ==================================
     // 6. BUCLE PRINCIPAL
