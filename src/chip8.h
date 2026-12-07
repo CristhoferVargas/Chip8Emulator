@@ -14,7 +14,7 @@ public:
     void setKeyState(int n, bool pressed);
     void handleInvalidOpcode(unsigned short opcode);
     unsigned char sound_timer; // Sound timer
-
+    void updateTimers();
 private:
     unsigned short opcode; // Current opcode
     unsigned char memory[4096]; // 4K memory

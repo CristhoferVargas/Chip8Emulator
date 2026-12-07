@@ -76,10 +76,13 @@ int main()
 
     using clock = std::chrono::steady_clock;
 
-    auto lastCycle = clock::now();
+    auto lastUpdate = clock::now();
 
-    const double cycleTime = 1.0 / 700.0; // 700 Hz
-    double accumulator = 0.0;
+    const double cpuInterval = 1.0 / 700.0;
+    const double timerInterval = 1.0 / 60.0;
+
+    double cpuAccumulator = 0.0;
+    double timerAccumulator = 0.0;
 
     // ==================================
     // 6. BUCLE PRINCIPAL
@@ -107,19 +110,31 @@ int main()
         chip8.setKeyState(13, glfwGetKey(window, GLFW_KEY_R) == GLFW_PRESS);
         chip8.setKeyState(14, glfwGetKey(window, GLFW_KEY_F) == GLFW_PRESS);
         chip8.setKeyState(15, glfwGetKey(window, GLFW_KEY_V) == GLFW_PRESS);
+        // Calcular el tiempo transcurrido
         auto now = clock::now();
-
         double deltaTime = std::chrono::duration<double>(
-            now - lastCycle
+            now - lastUpdate
         ).count();
-        lastCycle = now;
-        accumulator += deltaTime;
+        lastUpdate = now;
 
-        // Ejecutar instrucciones según la frecuencia establecida
-        while (accumulator >= cycleTime) {
+        // Acumular tiempo para cada sistema
+        cpuAccumulator += deltaTime;
+        timerAccumulator += deltaTime;
+
+        // Ejecutar CPU a 700 Hz
+        while (cpuAccumulator >= cpuInterval) {
             chip8.emulateCycle();
-            accumulator -= cycleTime;
+            cpuAccumulator -= cpuInterval;
         }
+
+        // Actualizar temporizadores a 60 Hz
+        while (timerAccumulator >= timerInterval) {
+            chip8.updateTimers();
+            timerAccumulator -= timerInterval;
+        }
+
+        // Actualizar sonido
+        audio.update(chip8.sound_timer > 0);
         audio.update(chip8.sound_timer > 0);
 
         // Dibujar

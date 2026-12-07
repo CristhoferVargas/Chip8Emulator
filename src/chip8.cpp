@@ -484,3 +484,13 @@ void Chip8::handleInvalidOpcode(unsigned short opcode) {
         << hex << (pc - 2) << dec
         << endl;
 }
+
+void Chip8::updateTimers() {
+    if (delay_timer > 0) {
+        delay_timer--;
+    }
+
+    if (sound_timer > 0) {
+        sound_timer--;
+    }
+}
