@@ -12,6 +12,8 @@ public:
     bool once = false;
     void drawScreen();
     void setKeyState(int n, bool pressed);
+    void handleInvalidOpcode(unsigned short opcode);
+    unsigned char sound_timer; // Sound timer
 
 private:
     unsigned short opcode; // Current opcode
@@ -20,7 +22,6 @@ private:
     unsigned short I; // Index register
     unsigned short pc; // Program counter
     unsigned char delay_timer; // Delay timer
-    unsigned char sound_timer; // Sound timer
     unsigned short stack[16]; // Stack (16 levels)
     unsigned short sp; // Stack pointer
     unsigned char key[16]; // Keypad state (16 keys)

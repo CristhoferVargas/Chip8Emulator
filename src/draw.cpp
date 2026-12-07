@@ -19,19 +19,13 @@ void DrawSystem::initialize(){
     }
 }
 
-bool DrawSystem::drawPixel(int x, int y){
-    if ((x < 0 || x > 63) || (y < 0 || y > 31)){
-        cout << "Pixel fuera de los limites" << endl;
+bool DrawSystem::drawPixel(int x, int y) {
+    if (x < 0 || x >= 64 || y < 0 || y >= 32) {
         return false;
     }
-    if (gfx[y][x] == false){
-        gfx[y][x] = true;
-        return false;
-    }
-    else{
-        gfx[y][x] = false;
-        return true;
-    }
+    bool collision = gfx[y][x];
+    gfx[y][x] = !gfx[y][x];
+    return collision;
 }
 
 void DrawSystem::draw() {

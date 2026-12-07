@@ -6,7 +6,6 @@
 #include <fstream>
 #include <iostream>
 #include <iterator>
-#include <vector>
 
 using namespace std;
 
@@ -109,32 +108,36 @@ void Chip8::fetchOpcode() {
     pc += 2;
 }
 
-void Chip8::decodeAndExecuteOpcode() {
+void Chip8::decodeAndExecuteOpcode(){
     unsigned short n = opcode;
     unsigned short digit = (n & 0xF000) >> 12;
 
-    switch (digit){
+        switch (digit){
 
-        case 0:{
-            switch (opcode){
-                case 0x00E0:{
+        case 0: {
+            switch (opcode) {
+                case 0x00E0: {
                     drawSystem.clear();
                     drawFlag = true;
                     break;
                 }
-                case 0x00EE:{
-                    if(sp > 0){
+
+                case 0x00EE: {
+                    if (sp > 0) {
                         sp--;
                         pc = stack[sp];
                     }
-                    else{
+                    else {
                         cout << "Stack underflow" << endl;
                     }
                     break;
                 }
-                default:
+
+                default: {
+                    handleInvalidOpcode(opcode);
                     break;
                 }
+            }
             break;
         }
 
@@ -176,11 +179,16 @@ void Chip8::decodeAndExecuteOpcode() {
             break;
         }
 
-        case 5:{
+        case 5: {
+            if ((opcode & 0x000F) != 0) {
+                handleInvalidOpcode(opcode);
+                break;
+            }
+
             unsigned short x = (opcode & 0x0F00) >> 8;
             unsigned short y = (opcode & 0x00F0) >> 4;
 
-            if(V[x] == V[y]){
+            if (V[x] == V[y]) {
                 pc += 2;
             }
             break;
@@ -230,29 +238,66 @@ void Chip8::decodeAndExecuteOpcode() {
                     V[x] = V[x] ^ V[y];
                     break;
                 }
-                case 4:{
-                    unsigned short val = V[x] + V[y];
-                    if (val > 255){
-                        V[15] = 1;
-                    }
-                    else{
-                        V[15] = 0;
-                    }
-                    V[x] = val & 0x00FF;
+                case 4: {
+                    unsigned short sum = V[x] + V[y];
+                    unsigned char result = sum & 0xFF;
+                    unsigned char carry = (sum > 0xFF) ? 1 : 0;
+                    V[x] = result;
+                    V[0xF] = carry;
                     break;
                 }
-                case 5:{
-                    if(V[x] >= V[y]){
-                        V[15] = 1;
-                    }
-                    else{
-                        V[15] = 0;
-                    }
-                    V[x] = V[x] - V[y];
+                case 5: {
+                    unsigned char oldX = V[x];
+                    unsigned char oldY = V[y];
+                    unsigned char result = oldX - oldY;
+                    unsigned char borrow = (oldX >= oldY) ? 1 : 0;
+                    V[x] = result;
+                    V[0xF] = borrow;
+                    break;
+                }
+                case 6:{
+                    unsigned short temp = V[y];
+                    unsigned short bit = temp & 0x01;
+                    unsigned short moved = temp >> 1;
+                    V[15] = bit;
+                    V[x] = moved;
+                    break;
+                }
+                case 7: {
+                    unsigned char oldX = V[x];
+                    unsigned char oldY = V[y];
+                    unsigned char result = oldY - oldX;
+                    unsigned char borrow = (oldY >= oldX) ? 1 : 0;
+                    V[x] = result;
+                    V[0xF] = borrow;
+                    break;
+                }
+                case 14:{
+                    unsigned short temp = V[y];
+                    unsigned short bit = (temp & 0x80) >> 7;
+                    unsigned short moved = temp << 1;
+                    V[15] = bit;
+                    V[x] = moved;
+                    break;
+                }
+                default:{
+                    handleInvalidOpcode(opcode);
                     break;
                 }
             }
+            break;
+        }
 
+        case 9:{
+            if((opcode & 0x000F) != 0){
+                handleInvalidOpcode(opcode);
+                break;
+            }
+            unsigned short x = (opcode & 0x0F00) >> 8;
+            unsigned short y = (opcode & 0x00F0) >> 4;
+            if(V[x] != V[y]){
+                pc += 2;
+            }
             break;
         }
 
@@ -262,6 +307,12 @@ void Chip8::decodeAndExecuteOpcode() {
 
             //Guardar en I
             I = val;
+            break;
+        }
+
+        case 11:{
+            unsigned short val = opcode & 0x0FFF;
+            pc = val + V[0];
             break;
         }
 
@@ -281,6 +332,10 @@ void Chip8::decodeAndExecuteOpcode() {
             unsigned char longitud = opcode & 0x000F;
             V[15] = 0;
             drawFlag = true;
+            if (I + longitud > 4096) {
+                cerr << "Memory overflow" << endl;
+                break;
+            }
             for (int i = 0; i < longitud; i++){
                 unsigned short byte = memory[I + i];
                 for (int col = 0; col < 8; col++)
@@ -316,6 +371,10 @@ void Chip8::decodeAndExecuteOpcode() {
                     if(!key[V[x]]){
                         pc += 2;
                     }
+                    break;
+                }
+                default:{
+                    handleInvalidOpcode(opcode);
                     break;
                 }
             }
@@ -371,10 +430,12 @@ void Chip8::decodeAndExecuteOpcode() {
                     break;
                 }
                 case 0x65:{
-                    if ((I + pos) < 4096){
-                        for (int i = 0; i < pos + 1; i++){
-                            V[i] = memory[I + i];
-                        }
+                    if(I + pos >= 4096){
+                        cerr << "Memory overflow" << endl;
+                        break;
+                    }
+                    for (int i = 0; i < pos + 1; i++){
+                        V[i] = memory[I + i];
                     }
                     break;
                 }
@@ -394,12 +455,17 @@ void Chip8::decodeAndExecuteOpcode() {
                     I += V[pos];
                     break;
                 }
+                default:{
+                    handleInvalidOpcode(opcode);
+                    break;
+                }
             }
             break;
         }
 
         default: 
-        break;
+            handleInvalidOpcode(opcode);
+            break;
         }
 }
 
@@ -409,4 +475,12 @@ void Chip8::drawScreen(){
 
 void Chip8::setKeyState(int n, bool pressed){
     key[n] = pressed;
+}
+
+void Chip8::handleInvalidOpcode(unsigned short opcode) {
+    cerr << "Invalid opcode: 0x"
+        << hex << opcode << dec
+        << " at address: 0x"
+        << hex << (pc - 2) << dec
+        << endl;
 }

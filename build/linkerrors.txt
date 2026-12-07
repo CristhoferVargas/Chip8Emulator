@@ -1,11 +1,20 @@
 ================================================================================
 Linker Errors
-Generated: 2026-12-04T02:44:28.957Z
-Total Errors: 2
+Generated: 2026-12-07T16:41:59.078Z
+Total Errors: 5
 ================================================================================
 
 [LNK2019] (MSVC)
-símbolo externo "public: __cdecl Chip8::Chip8(void)" (??0Chip8@@QEAA@XZ) sin resolver al que se hace referencia en la función "void __cdecl `dynamic initializer for 'chip8''(void)" (??__Echip8@@YAXXZ) [C:\Users\rapto\Desktop\scripts\C++\Chip8Emulator\build\Chip8Emulator.vcxproj]
+símbolo externo ma_device_config_init sin resolver al que se hace referencia en la función "public: bool __cdecl AudioSystem::initialize(void)" (?initialize@AudioSystem@@QEAA_NXZ) [C:\Users\rapto\Desktop\scripts\C++\Chip8Emulator\build\Chip8Emulator.vcxproj]
+
+[LNK2019] (MSVC)
+símbolo externo ma_device_init sin resolver al que se hace referencia en la función "public: bool __cdecl AudioSystem::initialize(void)" (?initialize@AudioSystem@@QEAA_NXZ) [C:\Users\rapto\Desktop\scripts\C++\Chip8Emulator\build\Chip8Emulator.vcxproj]
+
+[LNK2019] (MSVC)
+símbolo externo ma_device_uninit sin resolver al que se hace referencia en la función "public: bool __cdecl AudioSystem::initialize(void)" (?initialize@AudioSystem@@QEAA_NXZ) [C:\Users\rapto\Desktop\scripts\C++\Chip8Emulator\build\Chip8Emulator.vcxproj]
+
+[LNK2019] (MSVC)
+símbolo externo ma_device_start sin resolver al que se hace referencia en la función "public: bool __cdecl AudioSystem::initialize(void)" (?initialize@AudioSystem@@QEAA_NXZ) [C:\Users\rapto\Desktop\scripts\C++\Chip8Emulator\build\Chip8Emulator.vcxproj]
 
 [LNK1120] (MSVC)
-1 externos sin resolver [C:\Users\rapto\Desktop\scripts\C++\Chip8Emulator\build\Chip8Emulator.vcxproj]
+4 externos sin resolver [C:\Users\rapto\Desktop\scripts\C++\Chip8Emulator\build\Chip8Emulator.vcxproj]

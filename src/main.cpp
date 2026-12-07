@@ -2,13 +2,16 @@
 #include <GLFW/glfw3.h>
 #include <cstdlib>
 #include <ctime>
+#include <chrono>
 #include "chip8.h"
+#include "AudioSystem.h"
 
 #include <iostream>
 
 using namespace std;
 
 Chip8 chip8;
+AudioSystem audio;
 
 int main()
 {
@@ -59,7 +62,24 @@ int main()
     // Aquí cargarías tu ROM
     // chip8.loadROM("roms/PONG.ch8");
 
-    chip8.loadROM("roms/6-keypad.ch8");
+    // Inicializar emulador
+    chip8.initialize();
+    chip8.loadROM("roms/PONG.ch8");
+
+    // Inicializar audio
+    if (!audio.initialize()) {
+        std::cout << "Error inicializando el audio\n";
+        glfwDestroyWindow(window);
+        glfwTerminate();
+        return -1;
+    }
+
+    using clock = std::chrono::steady_clock;
+
+    auto lastCycle = clock::now();
+
+    const double cycleTime = 1.0 / 700.0; // 700 Hz
+    double accumulator = 0.0;
 
     // ==================================
     // 6. BUCLE PRINCIPAL
@@ -87,15 +107,32 @@ int main()
         chip8.setKeyState(13, glfwGetKey(window, GLFW_KEY_R) == GLFW_PRESS);
         chip8.setKeyState(14, glfwGetKey(window, GLFW_KEY_F) == GLFW_PRESS);
         chip8.setKeyState(15, glfwGetKey(window, GLFW_KEY_V) == GLFW_PRESS);
-        chip8.emulateCycle();
+        auto now = clock::now();
 
-        // Dibujar la pantalla una vez por cuadro
-        chip8.drawScreen();
-        chip8.drawFlag = false;
+        double deltaTime = std::chrono::duration<double>(
+            now - lastCycle
+        ).count();
+        lastCycle = now;
+        accumulator += deltaTime;
+
+        // Ejecutar instrucciones según la frecuencia establecida
+        while (accumulator >= cycleTime) {
+            chip8.emulateCycle();
+            accumulator -= cycleTime;
+        }
+        audio.update(chip8.sound_timer > 0);
+
+        // Dibujar
+        if (chip8.drawFlag) {
+            chip8.drawScreen();
+            chip8.drawFlag = false;
+        }
         glfwSwapBuffers(window);
     }
 
     // 7. Liberar recursos
+    audio.shutdown();
+
     glfwDestroyWindow(window);
     glfwTerminate();
 

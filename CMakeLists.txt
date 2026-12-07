@@ -14,10 +14,16 @@ add_executable(Chip8Emulator
     src/main.cpp
     src/chip8.cpp
     src/draw.cpp
+    src/AudioSystem.cpp
+    src/miniaudio.cpp
 )
 
 target_link_libraries(Chip8Emulator PRIVATE
     OpenGL::GL
     glfw
     glad::glad
+)
+
+target_include_directories(Chip8Emulator PRIVATE
+    ${CMAKE_SOURCE_DIR}/include
 )

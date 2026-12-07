@@ -2,10 +2,10 @@
 	"artifacts" : 
 	[
 		{
-			"path" : "Debug/Chip8Emulator.exe"
+			"path" : "MinSizeRel/Chip8Emulator.exe"
 		},
 		{
-			"path" : "Debug/Chip8Emulator.pdb"
+			"path" : "MinSizeRel/Chip8Emulator.pdb"
 		}
 	],
 	"backtrace" : 2,
@@ -16,7 +16,8 @@
 			"_add_executable",
 			"add_executable",
 			"target_link_libraries",
-			"add_custom_command"
+			"add_custom_command",
+			"target_include_directories"
 		],
 		"files" : 
 		[
@@ -43,7 +44,7 @@
 			{
 				"command" : 2,
 				"file" : 1,
-				"line" : 19,
+				"line" : 21,
 				"parent" : 0
 			},
 			{
@@ -51,6 +52,12 @@
 				"file" : 0,
 				"line" : 657,
 				"parent" : 1
+			},
+			{
+				"command" : 4,
+				"file" : 1,
+				"line" : 27,
+				"parent" : 0
 			}
 		]
 	},
@@ -80,7 +87,7 @@
 			"compileCommandFragments" : 
 			[
 				{
-					"fragment" : "/DWIN32 /D_WINDOWS /EHsc /Zi /Ob0 /Od /RTC1 -std:c++17 -MDd"
+					"fragment" : "/DWIN32 /D_WINDOWS /EHsc /O1 /Ob1 /DNDEBUG -std:c++17 -MD"
 				}
 			],
 			"defines" : 
@@ -92,6 +99,10 @@
 			],
 			"includes" : 
 			[
+				{
+					"backtrace" : 5,
+					"path" : "C:/Users/rapto/Desktop/scripts/C++/Chip8Emulator/include"
+				},
 				{
 					"backtrace" : 3,
 					"isSystem" : true,
@@ -111,7 +122,9 @@
 			[
 				0,
 				1,
-				2
+				2,
+				3,
+				4
 			]
 		}
 	],
@@ -127,11 +140,11 @@
 		"commandFragments" : 
 		[
 			{
-				"fragment" : "/DWIN32 /D_WINDOWS /EHsc /Zi /Ob0 /Od /RTC1 -MDd",
+				"fragment" : "/DWIN32 /D_WINDOWS /EHsc /O1 /Ob1 /DNDEBUG -MD",
 				"role" : "flags"
 			},
 			{
-				"fragment" : "/machine:x64 /debug /INCREMENTAL",
+				"fragment" : "/machine:x64 /INCREMENTAL:NO",
 				"role" : "flags"
 			},
 			{
@@ -145,12 +158,12 @@
 			},
 			{
 				"backtrace" : 3,
-				"fragment" : "C:\\Users\\rapto\\Desktop\\scripts\\C++\\Chip8Emulator\\vcpkg_installed\\x64-windows\\debug\\lib\\glfw3dll.lib",
+				"fragment" : "C:\\Users\\rapto\\Desktop\\scripts\\C++\\Chip8Emulator\\vcpkg_installed\\x64-windows\\lib\\glfw3dll.lib",
 				"role" : "libraries"
 			},
 			{
 				"backtrace" : 3,
-				"fragment" : "C:\\Users\\rapto\\Desktop\\scripts\\C++\\Chip8Emulator\\vcpkg_installed\\x64-windows\\debug\\lib\\glad.lib",
+				"fragment" : "C:\\Users\\rapto\\Desktop\\scripts\\C++\\Chip8Emulator\\vcpkg_installed\\x64-windows\\lib\\glad.lib",
 				"role" : "libraries"
 			},
 			{
@@ -197,7 +210,9 @@
 			[
 				0,
 				1,
-				2
+				2,
+				3,
+				4
 			]
 		}
 	],
@@ -231,6 +246,26 @@
 			],
 			"compileGroupIndex" : 0,
 			"path" : "src/draw.cpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 2,
+			"backtraces" : 
+			[
+				2
+			],
+			"compileGroupIndex" : 0,
+			"path" : "src/AudioSystem.cpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 2,
+			"backtraces" : 
+			[
+				2
+			],
+			"compileGroupIndex" : 0,
+			"path" : "src/miniaudio.cpp",
 			"sourceGroupIndex" : 0
 		}
 	],
